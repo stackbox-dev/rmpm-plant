@@ -11104,7 +11104,7 @@ window.PLANT_SCENARIOS = {"happy":{"name":"Happy flow","times":{"labMin":900,"la
   const hm = (t) => hms(t).slice(0, 5);
 
   const APP = G.APP = {
-    t: 5.5 * 3600, playing: false, speed: 10, pages: {}, cur: null, route: [], app: 'apps', ver: 0, scenario: 'happy',
+    t: -1, playing: false, speed: 10, pages: {}, cur: null, route: [], app: 'apps', ver: 0, scenario: 'average',   // first visit: average day, busy and playing
     E: null, L: null, skus: null, esc, fmt, pct, hms, hm, pad, $,
     T0: 5.5 * 3600, SPAN: 12 * 3600, SITE: 'RM/PM Plant (PLT1)', USER: 'Priya', ROLE: 'Operations manager', listeners: [],
   };
@@ -11114,7 +11114,7 @@ window.PLANT_SCENARIOS = {"happy":{"name":"Happy flow","times":{"labMin":900,"la
   // ---------------------------------------------------------------- scenario + engine
   APP.SCEN = {
     happy: { name: 'Happy flow', sub: '1 MES batch · 2 orders on line 1', start: 6 * 3600 + 10 * 60 },
-    average: { name: 'Average day', sub: '10 MES batches · 120 orders · 3 lines', start: 7 * 3600 },
+    average: { name: 'Average day', sub: '10 MES batches · 120 orders · 3 lines', start: 9.5 * 3600 },
     upload: { name: 'Uploaded files', sub: 'your MES batches and inventory', start: 5.5 * 3600 + 60 },
   };
   APP.input = () => {
@@ -11372,7 +11372,9 @@ window.PLANT_SCENARIOS = {"happy":{"name":"Happy flow","times":{"labMin":900,"la
   });
 
   APP.start = function () {
-    restore(); APP.railWide = true;   // v2: the rail always shows the names
+    const first = (() => { try { return !localStorage.getItem('sbx.wesplant2.clock'); } catch (e) { return true; } })();
+    restore(); APP.railWide = true;
+    if (first) APP.playing = true;     // a first-time visitor sees the plant running   // v2: the rail always shows the names
     APP.build(); if (APP.t < APP.T0 || APP.t > APP.tMax()) APP.t = APP.SCEN[APP.scenario].start;
     APP.E.runUntil(APP.t);
     route(); requestAnimationFrame(frame);
